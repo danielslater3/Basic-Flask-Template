@@ -20,11 +20,11 @@ def backdoor():
 def login():
     message = "Please login to continue."
     if request.method == 'POST':
-        email = request.form.get('email') #name of the input
+        email = (request.form.get('email') or '').strip().lower() #name of the input
         password = request.form.get('password') #name of input
-        if email == 'admin' and password == 'admin':
+        if email in ('admin', 'admin@admin') and password == 'admin':
             session['permission'] = 'admin'
-            return redirect('/home')
+            return redirect('/admin')
         else:
             message="Invalid credentials. Please try again."
     app.logger.info("Login")
@@ -34,7 +34,7 @@ def login():
 def logout():
     app.logger.info("Logout")
     session.clear()
-    return redirect('/login')
+    return redirect('/')
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -64,6 +64,9 @@ def home():
 
 @app.route('/admin')
 def admin():
+    if session.get('permission') != 'admin':
+        flash('Please log in as an administrator.')
+        return redirect('/')
     app.logger.info("admin")
     return "Admin"
 
