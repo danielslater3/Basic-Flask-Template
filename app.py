@@ -2,6 +2,7 @@ from flask import *
 import sys
 import logging
 from interfaces.databaseinterface import Database
+from interfaces.hashing import hash_password
 
 #---CONFIGURE APP---------------------------------------------------
 app = Flask(__name__)
@@ -39,7 +40,7 @@ def logout():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == "POST":
-        email = request.form.get('email')
+        email = (request.form.get('email') or '').strip().lower()
         password = request.form.get('password')
         firstname = request.form.get('firstname')
         lastname = request.form.get('lastname')
@@ -48,8 +49,15 @@ def register():
             message = "Passwords do not match. Please try again."
             return render_template('register.html', message=message)
         else:
-            DATABASE.ModifyQuery('INSERT INTO users (email, password, firstname, lastname) VALUES (?, ?, ?, ?)', (email, password, firstname, lastname))
-            return redirect('/')
+            password_hash = hash_password(password)
+            created = DATABASE.ModifyQuery(
+                'INSERT INTO users (email, passwordhash, firstname, lastname) VALUES (?, ?, ?, ?)',
+                (email, password_hash, firstname, lastname)
+            )
+            if created:
+                return redirect('/')
+            message = "Unable to create account. The email may already be registered."
+            return render_template('register.html', message=message)
 
     app.logger.info("Register")
     return render_template('register.html')

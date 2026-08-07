@@ -1,22 +1,49 @@
+PRAGMA foreign_keys = ON;
+
 CREATE TABLE users (
-   userid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-   firstname TEXT NOT NULL,
-   lastname TEXT NOT NULL,
-   password TEXT NOT NULL,
-   email TEXT NOT NULL,
-   permission TEXT DEFAULT 'user' CHECK (permission in ('user','admin')),
-   lastaccess DATE DEFAULT (datetime('now','localtime')),
-   status TEXT NULL,
-   profilepicture TEXT NULL
+    userid INTEGER PRIMARY KEY AUTOINCREMENT,
+    firstname TEXT NOT NULL,
+    lastname TEXT NOT NULL,
+    email TEXT NOT NULL COLLATE NOCASE UNIQUE,
+    passwordhash TEXT NOT NULL,
+    permission TEXT NOT NULL DEFAULT 'client'
+        CHECK (permission IN ('client', 'provider', 'admin')),
+    status TEXT NOT NULL DEFAULT 'active'
+        CHECK (status IN ('active', 'deactivated')),
+    createdat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    lastaccess TEXT
 );
 
-CREATE TABLE messages (
-   messageid INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-   messagetext TEXT NULL,
-   messageimage TEXT NULL,
-   author INTEGER NOT NULL,
-   FOREIGN KEY(author) REFERENCES users(userid) ON DELETE CASCADE
+CREATE TABLE service_requests (
+    requestid INTEGER PRIMARY KEY AUTOINCREMENT,
+    clientid INTEGER NOT NULL,
+    category TEXT NOT NULL,
+    title TEXT NOT NULL,
+    intendeduse TEXT NOT NULL,
+    budgetcents INTEGER NOT NULL CHECK (budgetcents >= 0),
+    description TEXT NOT NULL,
+    preferredcomponents TEXT,
+    servicemethod TEXT NOT NULL,
+    location TEXT,
+    desireddate TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open'
+        CHECK (status IN ('open', 'assigned', 'closed', 'cancelled')),
+    createdat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (clientid) REFERENCES users(userid)
 );
 
-INSERT INTO users (email, firstname, lastname, password, permission) values
-('admin@admin', 'Peter', 'Whitehouse', 'admin', 'admin');
+CREATE TABLE applications (
+    applicationid INTEGER PRIMARY KEY AUTOINCREMENT,
+    requestid INTEGER NOT NULL,
+    providerid INTEGER NOT NULL,
+    proposedsolution TEXT NOT NULL,
+    estimatedcostcents INTEGER NOT NULL CHECK (estimatedcostcents >= 0),
+    estimateddays INTEGER NOT NULL CHECK (estimateddays > 0),
+    message TEXT,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'accepted', 'rejected')),
+    createdat TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (requestid) REFERENCES service_requests(requestid),
+    FOREIGN KEY (providerid) REFERENCES users(userid),
+    UNIQUE (requestid, providerid)
+);
