@@ -1,17 +1,27 @@
 {% extends "layout.html" %}
+
+{% block title %}Register | PCForge{% endblock %}
+
 {% block content %}
     <h1>Register</h1>
-    <form action="/register" method="POST">
+    {% if message %}<p>{{ message }}</p>{% endif %}
+    <form action="{{ url_for('register') }}" method="POST">
         <label for="firstname">First Name:</label>
-        <input type="text" id="firstname" name="firstname"><br><br>
+        <input type="text" id="firstname" name="firstname" value="{{ request.form.get('firstname', '') }}" required><br><br>
         <label for="lastname">Last Name:</label>
-        <input type="text" id="lastname" name="lastname"><br><br>
+        <input type="text" id="lastname" name="lastname" value="{{ request.form.get('lastname', '') }}" required><br><br>
         <label for="email">Email:</label>
-        <input type="email" id="email" name="email"><br><br>
+        <input type="email" id="email" name="email" value="{{ request.form.get('email', '') }}" required><br><br>
+        <label for="permission">Account Type:</label>
+        <select id="permission" name="permission" required>
+            <option value="">Choose an account type</option>
+            <option value="client" {% if request.form.get('permission') == 'client' %}selected{% endif %}>Client</option>
+            <option value="provider" {% if request.form.get('permission') == 'provider' %}selected{% endif %}>Provider</option>
+        </select><br><br>
         <label for="password">Password:</label>
-        <input type="password" id="password" name="password"><br><br>
+        <input type="password" id="password" name="password" required><br><br>
         <label for="confirm_password">Confirm Password:</label>
-        <input type="password" id="confirm_password" name="confirm_password"><br><br>
+        <input type="password" id="confirm_password" name="confirm_password" required><br><br>
         <input type="submit" value="Register">
     </form>
 {% endblock %}

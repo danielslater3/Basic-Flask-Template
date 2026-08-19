@@ -1,0 +1,8 @@
+{% extends "layout.html" %}
+
+{% block title %}Client Home | PCForge{% endblock %}
+
+{% block content %}
+    <h1>Client Home</h1>
+    <p>Welcome, {{ session.get('firstname') }}.</p>
+{% endblock %}

@@ -15,6 +15,13 @@
     height: auto;
 }
 
+.pcforge-alert {
+    margin-top: 1rem;
+    margin-bottom: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 2px;
+}
+
 @media (max-width: 575.98px) {
     .pcforge-logo {
         width: 145px;
